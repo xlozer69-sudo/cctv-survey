@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CCTV Monitoring – Customer Survey</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f5; min-height: 100vh; display: flex; align-items: flex-start; justify-content: center; padding: 2rem 1rem; }
+  .card { background: #fff; border-radius: 16px; box-shadow: 0 2px 16px rgba(0,0,0,0.08); max-width: 600px; width: 100%; padding: 2rem 2rem; }
+  .brand { font-size: 13px; font-weight: 600; color: #378ADD; letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 1.5rem; }
+  .progress-bar { height: 4px; background: #e5e7eb; border-radius: 4px; margin-bottom: 2rem; }
+  .progress-fill { height: 100%; background: #378ADD; border-radius: 4px; transition: width 0.3s ease; }
+  .section-label { font-size: 12px; font-weight: 600; color: #378ADD; letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 6px; }
+  .q-title { font-size: 20px; font-weight: 500; color: #111; margin-bottom: 1.5rem; line-height: 1.4; }
+  .option-btn { display: block; width: 100%; text-align: left; padding: 12px 16px; margin-bottom: 8px; background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; font-size: 15px; color: #111; cursor: pointer; transition: border-color 0.15s, background 0.15s; }
+  .option-btn:hover { border-color: #378ADD; background: #f0f7ff; }
+  .option-btn.selected { border: 2px solid #378ADD; background: #e6f1fb; color: #0C447C; font-weight: 500; }
+  textarea { width: 100%; padding: 10px 14px; border: 1px solid #e5e7eb; border-radius: 8px; font-size: 15px; color: #111; background: #fff; resize: vertical; font-family: inherit; }
+  textarea:focus { outline: none; border-color: #378ADD; }
+  .nav-row { display: flex; justify-content: space-between; align-items: center; margin-top: 1.5rem; }
+  .btn { padding: 11px 28px; border-radius: 8px; font-size: 15px; cursor: pointer; font-weight: 500; }
+  .btn-next { background: #378ADD; color: #fff; border: none; }
+  .btn-next:hover { background: #185FA5; }
+  .btn-next:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-back { background: transparent; color: #6b7280; border: 1px solid #e5e7eb; }
+  .btn-back:hover { background: #f9fafb; }
+  .multi-hint { font-size: 12px; color: #6b7280; margin-bottom: 10px; }
+  .result-card { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 10px; padding: 1rem 1.25rem; margin-bottom: 10px; }
+  .result-label { font-size: 12px; color: #6b7280; margin-bottom: 4px; }
+  .result-value { font-size: 15px; font-weight: 500; color: #111; }
+  .tag { display: inline-block; padding: 3px 10px; border-radius: 6px; font-size: 12px; margin: 2px; background: #e6f1fb; color: #0C447C; }
+  .summary-title { font-size: 22px; font-weight: 600; color: #111; margin-bottom: 4px; }
+  .summary-sub { font-size: 15px; color: #6b7280; margin-bottom: 1.5rem; }
+  .finish-note { font-size: 13px; color: #6b7280; text-align: center; margin-top: 1rem; }
+  .restart-btn { width: 100%; padding: 12px; background: #f0f7ff; color: #378ADD; border: 1px solid #b5d4f4; border-radius: 8px; font-size: 15px; font-weight: 500; cursor: pointer; margin-top: 10px; }
+  .restart-btn:hover { background: #e6f1fb; }
+  @media (max-width: 480px) { .card { padding: 1.25rem 1rem; } .q-title { font-size: 17px; } }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="brand">CCTV Monitoring — Shop Survey</div>
+  <div class="progress-bar"><div class="progress-fill" id="prog"></div></div>
+  <div id="survey-body"></div>
+</div>
+
+<script>
+const questions = [
+  {
+    section: "Current setup",
+    q: "Does your shop currently have a CCTV system installed?",
+    type: "single",
+    options: ["Yes, fully working", "Yes, but it has issues", "No, but planning to install", "No, not interested yet"]
+  },
+  {
+    section: "Current setup",
+    q: "How many cameras does your shop have (or plan to have)?",
+    type: "single",
+    options: ["1 – 2 cameras", "3 – 5 cameras", "6 – 10 cameras", "More than 10"]
+  },
+  {
+    section: "Current setup",
+    q: "Who currently monitors your CCTV?",
+    type: "single",
+    options: ["I watch it myself", "My staff checks it", "A third-party monitoring company", "Nobody monitors it live", "I don't have CCTV yet"]
+  },
+  {
+    section: "Pain points",
+    q: "What problems are you facing with your current security setup?",
+    type: "multi",
+    options: ["No live monitoring / alerts", "Poor video quality at night", "Footage storage runs out quickly", "Blind spots in the shop", "No remote access on phone", "Theft or shoplifting incidents", "Equipment keeps breaking down", "Too expensive to maintain"]
+  },
+  {
+    section: "Pain points",
+    q: "How often do security incidents (theft, break-in, etc.) happen at your shop?",
+    type: "single",
+    options: ["Very often (weekly)", "Sometimes (monthly)", "Rarely (a few times a year)", "Never so far"]
+  },
+  {
+    section: "Desired services",
+    q: "Which services would make your business feel most secure?",
+    type: "multi",
+    options: ["24/7 live monitoring by a professional", "Instant alerts on my phone", "Remote camera access anytime", "Monthly security reports", "Cloud storage for footage", "Quick on-site response when alarm triggers", "Camera installation & maintenance"]
+  },
+  {
+    section: "Current spending",
+    q: "How much are you currently paying per month for security or CCTV services?",
+    type: "single",
+    options: ["Nothing (no service yet)", "Under $10/month", "$10 – $30/month", "$30 – $60/month", "More than $60/month"]
+  },
+  {
+    section: "Pricing willingness",
+    q: "What monthly price would feel fair for professional CCTV monitoring?",
+    type: "single",
+    options: ["Under $10/month", "$10 – $25/month", "$25 – $50/month", "$50 – $80/month", "More than $80/month (premium service)"]
+  },
+  {
+    section: "About you",
+    q: "What type of shop do you run?",
+    type: "single",
+    options: ["Grocery / general store", "Clothing / fashion", "Electronics / mobile", "Pharmacy / medical", "Restaurant / food", "Other"]
+  },
+  {
+    section: "About you",
+    q: "Any other problems or things you'd like a CCTV monitoring service to solve for you?",
+    type: "text",
+    placeholder: "Type here (optional)..."
+  }
+];
+
+let current = 0;
+let answers = questions.map(q => q.type === 'multi' ? [] : '');
+
+function pct() { return Math.round((current / questions.length) * 100); }
+
+function render() {
+  document.getElementById('prog').style.width = pct() + '%';
+  if (current >= questions.length) { showSummary(); return; }
+  const q = questions[current];
+  let html = `<div class="section-label">${q.section} &nbsp;·&nbsp; ${current + 1} of ${questions.length}</div>`;
+  html += `<div class="q-title">${q.q}</div>`;
+  if (q.type === 'single') {
+    q.options.forEach((o, i) => {
+      const sel = answers[current] === o ? 'selected' : '';
+      html += `<button class="option-btn ${sel}" onclick="pick(${i})">${o}</button>`;
+    });
+  } else if (q.type === 'multi') {
+    html += `<p class="multi-hint">Select all that apply</p>`;
+    q.options.forEach((o, i) => {
+      const sel = answers[current].includes(o) ? 'selected' : '';
+      html += `<button class="option-btn ${sel}" onclick="toggle(${i})">${o}</button>`;
+    });
+  } else {
+    html += `<textarea rows="4" placeholder="${q.placeholder}" oninput="answers[current]=this.value">${answers[current]}</textarea>`;
+  }
+  const canNext = q.type === 'text' || q.type === 'multi' || answers[current] !== '';
+  html += `<div class="nav-row">`;
+  if (current > 0) html += `<button class="btn btn-back" onclick="go(-1)">← Back</button>`;
+  else html += `<span></span>`;
+  html += `<button class="btn btn-next" onclick="go(1)" ${canNext ? '' : 'disabled'}>${current === questions.length - 1 ? 'See summary →' : 'Next →'}</button>`;
+  html += `</div>`;
+  document.getElementById('survey-body').innerHTML = html;
+}
+
+function pick(i) { answers[current] = questions[current].options[i]; render(); }
+
+function toggle(i) {
+  const o = questions[current].options[i];
+  const arr = answers[current];
+  const idx = arr.indexOf(o);
+  if (idx > -1) arr.splice(idx, 1); else arr.push(o);
+  render();
+}
+
+function go(dir) { current += dir; render(); }
+
+function showSummary() {
+  document.getElementById('prog').style.width = '100%';
+  const labels = ["CCTV installed?", "Camera count", "Currently monitored by", "Main problems", "Incident frequency", "Services wanted", "Current monthly spend", "Willing to pay", "Shop type", "Additional notes"];
+  let html = `<div class="summary-title">Thank you! 🎉</div>`;
+  html += `<div class="summary-sub">Here's a summary of your responses.</div>`;
+  answers.forEach((a, i) => {
+    html += `<div class="result-card"><div class="result-label">${labels[i]}</div><div class="result-value">`;
+    if (Array.isArray(a)) {
+      if (a.length) a.forEach(v => { html += `<span class="tag">${v}</span>`; });
+      else html += `<span style="color:#9ca3af">Not answered</span>`;
+    } else {
+      html += a || `<span style="color:#9ca3af">Not answered</span>`;
+    }
+    html += `</div></div>`;
+  });
+  html += `<p class="finish-note">Your responses have been recorded. We'll be in touch soon!</p>`;
+  html += `<button class="restart-btn" onclick="restart()">Start a new response</button>`;
+  document.getElementById('survey-body').innerHTML = html;
+}
+
+function restart() {
+  current = 0;
+  answers = questions.map(q => q.type === 'multi' ? [] : '');
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
